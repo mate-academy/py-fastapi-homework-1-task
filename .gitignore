@@ -170,3 +170,6 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# Local virtualenvs (e.g. .venv310)
+.venv*/
