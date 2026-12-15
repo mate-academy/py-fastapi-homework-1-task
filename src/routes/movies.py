@@ -50,7 +50,6 @@ async def get_movies(
     if not movies:
         raise HTTPException(status_code=404, detail="No movies found.")
 
-
     prev_page = None
     next_page = None
 
