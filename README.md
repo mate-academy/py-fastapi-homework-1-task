@@ -283,8 +283,8 @@ The `database/models.py` file contains a `MovieModel` class that defines the sch
                "country": "AU"
              }
            ],
-           "prev_page": "/theater/movies/?page=1&per_page=10",
-           "next_page": "/theater/movies/?page=3&per_page=10",
+           "prev_page": "/movies/?page=1&per_page=10",
+           "next_page": "/movies/?page=3&per_page=10",
            "total_pages": 1000,
            "total_items": 9999
          }
