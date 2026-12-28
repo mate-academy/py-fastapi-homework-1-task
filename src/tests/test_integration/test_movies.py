@@ -14,7 +14,7 @@ async def test_get_movies_empty_database(client):
         - 404 response status code.
         - JSON response with a "No movies found." error.
     """
-    response = await client.get("/api/v1/theater/movies/")
+    response = await client.get("/movies/")
 
     assert response.status_code == 404
     assert response.json() == {"detail": "No movies found."}
@@ -30,7 +30,7 @@ async def test_get_movies_default_parameters(client, seed_database):
         - 10 movies returned (default `per_page`).
         - Pagination metadata (`total_pages`, `total_items`, `prev_page`, `next_page`).
     """
-    response = await client.get("/api/v1/theater/movies/")
+    response = await client.get("/movies/")
     assert response.status_code == 200
 
     response_data = response.json()
@@ -55,7 +55,7 @@ async def test_get_movies_with_custom_parameters(client, seed_database):
     page = 2
     per_page = 5
 
-    response = await client.get(f"/api/v1/theater/movies/?page={page}&per_page={per_page}")
+    response = await client.get(f"/movies/?page={page}&per_page={per_page}")
     assert response.status_code == 200
 
     response_data = response.json()
@@ -64,8 +64,10 @@ async def test_get_movies_with_custom_parameters(client, seed_database):
     assert response_data["total_items"] > 0
     if page > 1:
         assert response_data["prev_page"] is not None
+        assert response_data["prev_page"] == f"/movies/?page={page - 1}&per_page={per_page}"
     if page < response_data["total_pages"]:
         assert response_data["next_page"] is not None
+        assert response_data["next_page"] == f"/movies/?page={page + 1}&per_page={per_page}"
     else:
         assert response_data["next_page"] is None
 
@@ -84,7 +86,7 @@ async def test_invalid_page_and_per_page(client, page, per_page, expected_detail
         - 422 response status code.
         - JSON validation error with the expected message.
     """
-    response = await client.get(f"/api/v1/theater/movies/?page={page}&per_page={per_page}")
+    response = await client.get(f"/movies/?page={page}&per_page={per_page}")
     assert response.status_code == 422
 
     response_data = response.json()
@@ -100,7 +102,7 @@ async def test_per_page_maximum_allowed_value(client, seed_database):
         - 200 response status code.
         - A maximum of 20 movies in the response.
     """
-    response = await client.get("/api/v1/theater/movies/?page=1&per_page=20")
+    response = await client.get("/movies/?page=1&per_page=20")
     assert response.status_code == 200
 
     response_data = response.json()
@@ -121,7 +123,7 @@ async def test_page_exceeds_maximum(client, db_session, seed_database):
     total_movies = await db_session.scalar(select(func.count()).select_from(MovieModel))
     max_page = (total_movies + per_page - 1) // per_page
 
-    response = await client.get(f"/api/v1/theater/movies/?page={max_page + 1}&per_page={per_page}")
+    response = await client.get(f"/movies/?page={max_page + 1}&per_page={per_page}")
     assert response.status_code == 404
     assert response.json()["detail"] == "No movies found."
 
@@ -136,7 +138,7 @@ async def test_get_movie_by_id_not_found(client):
         - JSON response with a "Movie with the given ID was not found." error.
     """
     movie_id = 1
-    response = await client.get(f"/api/v1/theater/movies/{movie_id}/")
+    response = await client.get(f"/movies/{movie_id}/")
     assert response.status_code == 404
     assert response.json() == {"detail": "Movie with the given ID was not found."}
 
@@ -157,7 +159,7 @@ async def test_get_movie_by_id_valid(client, db_session, seed_database):
     expected_movie = await db_session.get(MovieModel, random_id)
     assert expected_movie is not None
 
-    response = await client.get(f"/api/v1/theater/movies/{random_id}/")
+    response = await client.get(f"/movies/{random_id}/")
     assert response.status_code == 200
 
     response_data = response.json()
