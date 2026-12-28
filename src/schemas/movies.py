@@ -1,3 +1,5 @@
+from datetime import date
+
 from pydantic import BaseModel, ConfigDict
 
 
@@ -6,7 +8,7 @@ class MovieDetailResponseSchema(BaseModel):
 
     id: int  # noqa: VNE003
     name: str
-    date: str
+    date: date
     score: float
     genre: str
     overview: str
